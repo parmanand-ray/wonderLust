@@ -1,53 +1,61 @@
-<nav class="navbar navbarH navbar-expand-md bg-body-light sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"
-      ><i class="fa-solid fa-compass"></i
-    ></a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavAltMarkup"
-      aria-controls="navbarNavAltMarkup"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-      </div>
+<%# Header — logo, search, host link, theme toggle aur user menu %>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/listings" aria-label="WanderLust home">
+      <span class="brand-mark"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
+      <span class="brand-text">WanderLust</span>
+    </a>
 
-      <div class="navbar-nav ms-auto search-box">
-        <form action="/listings" class="d-flex" role="search" method="get">
-          <input
-            class="form-control me-2"
-            type="search"
-            placeholder="Search Destination"
-            name="city"
-          />
-          <button class="btn btn-success search-btn" type="submit">
-            <i class="fa-solid fa-magnifying-glass-location"></i> Search
-          </button>
-        </form>
-      </div>
+    <form class="header-search" action="/listings" method="get" role="search">
+      <label for="site-search" class="sr-only">Search destinations</label>
+      <input
+        id="site-search"
+        type="search"
+        name="q"
+        maxlength="80"
+        placeholder="Search by place, city or country"
+        value="<%= typeof filters !== 'undefined' && filters.q ? filters.q : '' %>"
+      />
+      <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    </form>
 
-      <div class="navbar-nav ms-auto">
-        <a class="nav-link" href="/listings/new">Share Your Space</a>
-        <% if (!currUser) { %>
-        <a class="nav-link stylish-link" href="/signup">
-          <i class="fas fa-user-plus"></i> Sign Up
-        </a>
-        <a class="nav-link stylish-link" href="/login">
-          <i class="fas fa-sign-in-alt"></i> Login
-        </a>
-        <% } %> <% if (currUser) { %>
-        <a class="nav-link stylish-link" href="/logout">
-          <i class="fas fa-sign-out-alt" style="color: red"></i> Logout
-        </a>
-        <% } %>
-      </div>
+    <div class="header-actions">
+      <a class="host-link" href="/listings/new">List your space</a>
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon" aria-hidden="true"></i><i class="fa-solid fa-sun" aria-hidden="true"></i>
+      </button>
+
+      <% if (currUser) { %>
+      <details class="user-menu">
+        <summary aria-label="Account menu">
+          <span class="user-name"><i class="fa-solid fa-bars" aria-hidden="true"></i></span>
+          <span class="avatar"><%= currUser.username.charAt(0) %></span>
+        </summary>
+        <div class="menu-panel">
+          <div class="menu-head">Signed in as <strong><%= currUser.username %></strong></div>
+          <a href="/my-listings"><i class="fa-solid fa-house-user" aria-hidden="true"></i> My listings</a>
+          <a href="/wishlist"><i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist</a>
+          <a href="/listings/new"><i class="fa-solid fa-plus" aria-hidden="true"></i> List your space</a>
+          <hr />
+          <form action="/logout" method="post">
+            <button type="submit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out</button>
+          </form>
+        </div>
+      </details>
+      <% } else { %>
+      <details class="user-menu">
+        <summary aria-label="Account menu">
+          <span class="user-name"><i class="fa-solid fa-bars" aria-hidden="true"></i></span>
+          <span class="avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+        </summary>
+        <div class="menu-panel">
+          <a href="/signup"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Sign up</a>
+          <a href="/login"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> Log in</a>
+          <hr />
+          <a href="/listings/new"><i class="fa-solid fa-plus" aria-hidden="true"></i> List your space</a>
+        </div>
+      </details>
+      <% } %>
     </div>
   </div>
-</nav>
+</header>

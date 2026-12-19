@@ -1,24 +1,31 @@
-<%- layout('layouts/boilerplate') %>
-    <div class="row">
-        <div class="col-md-6 offset-md-3 mt-3">
-            <h2>Login</h2>
-            <form action="/login" method="post" novalidate class="needs-validation">
-        
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input id="username" name="username" class="form-control" rows="4" required>
-                    <div class="invalid-feedback">Plese enter username</div>
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter strong password" required>
-                    <div class="invalid-feedback">plese enter password</div>
-                </div>
-                <div class="text-center">
-                    <button type="submit" class="btn btn-success mb-3 ">Login</button>
-                </div>
-            </form>
-
-
-        </div>
+<% layout('layouts/boilerplate') -%>
+<div class="container">
+  <div class="auth">
+    <div class="auth-art" style="background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=60')">
+      <blockquote>“The world is a book, and those who do not travel read only one page.”<small>— Saint Augustine</small></blockquote>
     </div>
+    <div class="auth-form">
+      <h1>Welcome back</h1>
+      <p>Log in to save stays, write reviews and manage your listings.</p>
+      <form action="/login" method="post">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" autocomplete="username" required autofocus />
+          <span class="field-error">Please enter your username.</span>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a class="link" href="/forgot">Forgot password?</a>
+          </div>
+          <div class="password-wrap">
+            <input class="input" type="password" id="password" name="password" autocomplete="current-password" required />
+            <button type="button" data-toggle-password aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+      <p class="auth-switch">New to WanderLust? <a href="/signup">Create an account</a></p>
+    </div>
+  </div>
+</div>

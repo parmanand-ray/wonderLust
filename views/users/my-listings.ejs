@@ -1,0 +1,54 @@
+<% layout('layouts/boilerplate') -%>
+<%# Host dashboard — apni listings, unki ratings, aur quick edit/delete %>
+<%
+  const totalReviews = listings.reduce(function (s, l) { return s + (l.reviewCount || 0); }, 0);
+  const rated = listings.filter(function (l) { return l.reviewCount; });
+  const avg = rated.length ? rated.reduce(function (s, l) { return s + l.avgRating; }, 0) / rated.length : 0;
+%>
+<div class="container">
+  <div class="page-head">
+    <div>
+      <h1>My listings</h1>
+      <p>Manage the places you host on WanderLust.</p>
+    </div>
+    <a class="btn btn-primary" href="/listings/new"><i class="fa-solid fa-plus" aria-hidden="true"></i> New listing</a>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><span>Listings</span><strong><%= listings.length %></strong></div>
+    <div class="stat"><span>Reviews received</span><strong><%= totalReviews %></strong></div>
+    <div class="stat"><span>Average rating</span><strong><%= avg ? avg.toFixed(1) + " ★" : "—" %></strong></div>
+  </div>
+
+  <% if (listings.length) { %>
+  <div class="host-table">
+    <% listings.forEach(function (l) { %>
+    <div class="host-row-item">
+      <img src="<%= h.coverImage(l) %>" alt="" loading="lazy" />
+      <div style="min-width: 0">
+        <h3><a href="/listings/<%= l._id %>"><%= l.title %></a></h3>
+        <div class="meta">
+          <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= [l.city || l.location, l.country].filter(Boolean).join(", ") %></span>
+          <span>&#8377;<%= h.formatPrice(l.price) %> / night</span>
+          <span><i class="fa-solid fa-star" style="color: var(--star)" aria-hidden="true"></i> <%= l.reviewCount ? l.avgRating.toFixed(1) + " (" + l.reviewCount + ")" : "No reviews" %></span>
+          <span><%= categoryLabel(l.category) %></span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-ghost btn-sm" href="/listings/<%= l._id %>/edit"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+        <form action="/listings/<%= l._id %>?_method=DELETE" method="post" data-confirm="Delete “<%= l.title %>” permanently?">
+          <button class="btn btn-danger btn-sm"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div class="empty">
+    <span class="empty-icon"><i class="fa-solid fa-house-chimney" aria-hidden="true"></i></span>
+    <h2>You haven't listed a place yet</h2>
+    <p>Got a spare room, cabin or beach house? Share it with travellers in a few minutes.</p>
+    <a class="btn btn-primary" href="/listings/new">List your space</a>
+  </div>
+  <% } %>
+</div>

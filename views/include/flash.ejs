@@ -1,13 +1,20 @@
-<% if(success && success.length){ %>
-<div class="alert alert-success alert-dismissible fade show col-md-6 offset-md-3 mt-1" role="alert">
-  <strong><%= success %></strong>
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+<%# Flash messages — success thodi der baad khud gayab, error tab tak rehta hai jab tak band na karo %>
+<% const successes = [].concat(success || []).filter(Boolean); const errors = [].concat(error || []).filter(Boolean); %>
+<% if (successes.length || errors.length) { %>
+<div class="flash-stack" aria-live="polite">
+  <% successes.forEach(function (msg) { %>
+  <div class="flash flash-success" role="status" data-autohide>
+    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+    <p><%= msg %></p>
+    <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+  </div>
+  <% }) %>
+  <% errors.forEach(function (msg) { %>
+  <div class="flash flash-error" role="alert">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+    <p><%= msg %></p>
+    <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+  </div>
+  <% }) %>
 </div>
 <% } %>
-
-<% if(error && error.length){ %>
-  <div class="alert alert-danger alert-dismissible fade show col-md-6 offset-md-3 mt-1" role="alert">
-    <strong><%= error %></strong>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
-  <% } %>

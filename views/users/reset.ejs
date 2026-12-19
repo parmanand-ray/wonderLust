@@ -1,0 +1,40 @@
+<% layout('layouts/boilerplate') -%>
+<%# Reset password — token valid ho to naya password form, warna clear error + dobara request ka link %>
+<div class="container">
+  <div class="auth auth-narrow">
+    <div class="auth-form">
+      <% if (typeof invalid !== "undefined" && invalid) { %>
+      <span class="empty-icon"><i class="fa-solid fa-link-slash" aria-hidden="true"></i></span>
+      <h1>Link expired or invalid</h1>
+      <p>This password reset link is invalid, has expired, or has already been used. Reset links are valid for 30 minutes and work only once.</p>
+      <a class="btn btn-primary btn-block" href="/forgot">Request a new link</a>
+      <p class="auth-switch"><a href="/login">Back to log in</a></p>
+      <% } else { %>
+      <span class="empty-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+      <h1>Choose a new password</h1>
+      <p>Make it at least 8 characters.</p>
+      <% if (typeof formError !== "undefined" && formError) { %>
+      <div class="form-alert" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><%= formError %></p></div>
+      <% } %>
+      <form action="/reset-password/<%= token %>" method="post" data-reset-form>
+        <div class="field">
+          <label for="password">New password</label>
+          <div class="password-wrap">
+            <input class="input" type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required autofocus />
+            <button type="button" data-toggle-password aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm new password</label>
+          <div class="password-wrap">
+            <input class="input" type="password" id="confirm" name="confirm" autocomplete="new-password" minlength="8" maxlength="128" required />
+            <button type="button" data-toggle-password aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
+          <span class="hint">Both passwords must match.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Update password</button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+</div>

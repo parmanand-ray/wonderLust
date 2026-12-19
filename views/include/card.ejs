@@ -1,0 +1,32 @@
+<%#
+  Ek listing card — index, wishlist aur "similar stays" teeno jagah yahi partial use hota hai.
+  Params: listing, saved (boolean, wishlist me hai ya nahi)
+%>
+<% const imgs = h.listingImages(listing); const place = [listing.city || listing.location, listing.country].filter(Boolean).join(", "); %>
+<article class="card">
+  <div class="card-media">
+    <img src="<%= imgs[0].url %>" alt="<%= listing.title %>" loading="lazy" decoding="async" />
+    <% if (listing.category) { %><span class="card-badge"><%= categoryLabel(listing.category) %></span><% } %>
+    <% if (imgs.length > 1) { %><span class="card-photos"><i class="fa-regular fa-images" aria-hidden="true"></i> <%= imgs.length %></span><% } %>
+  </div>
+  <form action="/wishlist/<%= listing._id %>" method="post" data-wishlist>
+    <button type="submit" class="heart-btn <%= saved ? 'saved' : '' %>" aria-pressed="<%= saved ? 'true' : 'false' %>" aria-label="<%= saved ? 'Remove from wishlist' : 'Save to wishlist' %>">
+      <i class="fa-regular fa-heart" aria-hidden="true"></i><i class="fa-solid fa-heart" aria-hidden="true"></i>
+    </button>
+  </form>
+  <div class="card-body">
+    <div class="card-top">
+      <a class="card-title card-link" href="/listings/<%= listing._id %>"><%= listing.title %></a>
+      <% if (typeof listing.avgRating === "number") { %>
+      <span class="rating">
+        <% if (listing.reviewCount) { %><i class="fa-solid fa-star" aria-hidden="true"></i> <%= listing.avgRating.toFixed(1) %> <span class="sr-only">out of 5 from <%= listing.reviewCount %> reviews</span><% } else { %><span class="new">New</span><% } %>
+      </span>
+      <% } %>
+    </div>
+    <span class="card-loc"><%= place || "Location on request" %></span>
+    <div class="price">
+      <span class="without-tax"><strong>&#8377;<%= h.formatPrice(listing.price) %></strong> <span class="tax-note">night</span></span>
+      <span class="with-tax"><strong>&#8377;<%= h.formatPrice((listing.price || 0) * (1 + h.TAX_RATE)) %></strong> <span class="tax-note">night incl. 18% GST</span></span>
+    </div>
+  </div>
+</article>

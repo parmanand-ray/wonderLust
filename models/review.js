@@ -1,22 +1,13 @@
-const mongoose = require('mongoose');
-const {Schema} = mongoose;
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
 const reviewSchema = new Schema({
-    comment : String,
-    rating:{
-        type:Number,
-        min:1,
-        max:5
-    },
-    date:{
-        type : Date,
-        default:Date.now()
-    },
-    author:{
-        type:Schema.Types.ObjectId,
-        ref:'User'
-    }
+  comment: { type: String, trim: true, maxlength: 1000 },
+  rating: { type: Number, min: 1, max: 5, required: true },
+  // Pehle `Date.now()` tha — woh server start hote waqt ek hi baar chalta tha, isliye sab reviews ki date same aati thi.
+  // Ab function pass kiya hai, to har review ki apni date banegi.
+  date: { type: Date, default: Date.now },
+  author: { type: Schema.Types.ObjectId, ref: "User" },
+});
 
-})
-
-module.exports = mongoose.model('Review',reviewSchema);
+module.exports = mongoose.model("Review", reviewSchema);

@@ -1,0 +1,23 @@
+<% layout('layouts/boilerplate') -%>
+<%# Forgot password — email daalo, reset link milega (message hamesha same, taaki koi email check na kar sake) %>
+<div class="container">
+  <div class="auth auth-narrow">
+    <div class="auth-form">
+      <span class="empty-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+      <h1>Forgot your password?</h1>
+      <p>Enter the email you signed up with and we'll send you a link to reset it.</p>
+      <% if (typeof formError !== "undefined" && formError) { %>
+      <div class="form-alert" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><%= formError %></p></div>
+      <% } %>
+      <form action="/forgot" method="post">
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" type="email" id="email" name="email" value="<%= typeof email !== 'undefined' ? email : '' %>" autocomplete="email" maxlength="120" required autofocus />
+          <span class="field-error">Please enter a valid email.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+      </form>
+      <p class="auth-switch">Remembered it? <a href="/login">Back to log in</a></p>
+    </div>
+  </div>
+</div>

@@ -1,2 +1,13 @@
+# Secrets kabhi commit mat karna
 .env
+.env.*
+!.env.example
+
+# Dependencies — npm install se dobara ban jaati hain
 node_modules/
+
+# Logs / OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db

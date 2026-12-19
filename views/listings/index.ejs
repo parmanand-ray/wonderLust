@@ -1,141 +1,117 @@
-<%- layout('layouts/boilerplate') %>
-<body>
-  <div class="boxes">
-    <div class="filter-container">
-      <button class="nav-btn left" onclick="scrollLeftBtn()">&#8249;</button>
-      <div class="filter-bar" id="filterBar">
-        <div class="filter-item">
-          <a href="/listings?filter=farms"
-            ><i class="fas fa-tractor"></i><span>Farms</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=icons"
-            ><i class="fas fa-ticket-alt"></i><span>Icons</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=amazing-pools"
-            ><i class="fas fa-swimming-pool"></i><span>Amazing Pools</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=castles"
-            ><i class="fas fa-chess-rook"></i><span>Castles</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=trending"
-            ><i class="fas fa-fire"></i><span>Trending</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=rooms"
-            ><i class="fas fa-bed"></i><span>Rooms</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=amazing-views"
-            ><i class="fas fa-mountain"></i><span>Amazing Views</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=beachfront"
-            ><i class="fas fa-umbrella-beach"></i><span>Beachfront</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=lakefront"
-            ><i class="fas fa-water"></i><span>Lakefront</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=treehouse"
-            ><i class="fas fa-tree"></i><span>Treehouse</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=tiny-homes"
-            ><i class="fas fa-home"></i><span>Tiny Homes</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=top-of-the-world"
-            ><i class="fas fa-flag"></i><span>Top of the World</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=cabins"
-            ><i class="fa-solid fa-house-user"></i><span>Cabins</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=tropical">
-            <i class="fa-solid fa-tree"></i><span>Tropical</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=islands"
-            ><i class="fa-solid fa-mountain-sun"></i><span>Islands</span></a
-          >
-        </div>
-        <div class="filter-item">
-          <a href="/listings?filter=towers"
-            ><i class="fa-solid fa-tower-observation"></i><span>Towers</span></a
-          >
-        </div>
-      </div>
-      <button class="nav-btn right" onclick="scrollRightBtn()">&#8250;</button>
-    </div>
-    <div class="tax-toggle">
-      <div class="form-check-reverse form-switch">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          role="switch"
-          id="flexSwitchCheckDefault"
-        />
-        <label class="form-check-label" for="flexSwitchCheckDefault"
-          >Display Total after tex</label
-        >
-      </div>
-    </div>
-  </div>
-  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-    <% for(let listing of allListings) { %>
-    <a href="/listings/<%= listing._id %>" class="listing-link">
-      <div class="card col">
-        <img
-          src="<%= listing.image.url %>"
-          class="card-img-top"
-          alt="listing-image"
-          style="height: 20rem"
-        />
-        <div class="card-img-overlay"></div>
-        <div class="card-body">
-          <p class="card-text">
-            <b> <%= listing.title %></b>
-            <br />
-            &#8377; <%= listing.price.toLocaleString("en-IN") %>/Night
-            <i class="tax-info">&nbsp;&nbsp; +18% GST</i>
-          </p>
-        </div>
-      </div>
-    </a>
-    <% } %>
-  </div>
-  <script>
-    let taxToggle = document.getElementById("flexSwitchCheckDefault");
-    taxToggle.addEventListener("click", () => {
-      let taxInfo = document.getElementsByClassName("tax-info");
+<% layout('layouts/boilerplate') -%>
+<%
+  // Current filters ko URL me badalne ka helper — ek filter badlo, baaki same raho
+  function urlWith(changes) {
+    const params = Object.assign({ q: filters.q, category: filters.category, minPrice: filters.minPrice, maxPrice: filters.maxPrice, sort: filters.sort === "recommended" ? "" : filters.sort, page: "" }, changes);
+    const qs = Object.keys(params).filter(function (k) { return params[k] !== undefined && params[k] !== "" && params[k] !== null; })
+      .map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return "/listings" + (qs ? "?" + qs : "");
+  }
+  const hasFilters = filters.q || filters.category || filters.minPrice !== undefined || filters.maxPrice !== undefined;
+%>
 
-      for (info of taxInfo) {
-        if (info.style.display != "inline") {
-          info.style.display = "inline";
-        } else {
-          info.style.display = "none";
-        }
-      }
-    });
-  </script>
-</body>
+<section class="container hero">
+  <% if (filters.q) { %>
+  <h1>Stays matching <em>“<%= filters.q %>”</em></h1>
+  <% } else if (filters.category) { %>
+  <h1><em><%= categoryLabel(filters.category) %></em> stays</h1>
+  <% } else { %>
+  <h1>Find your next <em>wander</em>.</h1>
+  <% } %>
+  <p>Hand-picked homes, cabins and hideaways around the world.</p>
+</section>
+
+<%# Category chips — horizontal scroll, active chip highlight %>
+<nav class="chips-wrap" aria-label="Categories">
+  <div class="container chips-row">
+    <button type="button" class="icon-btn chip-scroll" data-scroll-chips="-1" aria-label="Scroll categories left"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+    <div class="chips" id="chips">
+      <a class="chip <%= !filters.category ? 'active' : '' %>" href="<%= urlWith({ category: '' }) %>" <%- !filters.category ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-globe" aria-hidden="true"></i><span>All</span>
+      </a>
+      <% categories.forEach(function (c) { %>
+      <a class="chip <%= filters.category === c.value ? 'active' : '' %>" href="<%= urlWith({ category: c.value }) %>" <%- filters.category === c.value ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid <%= c.icon %>" aria-hidden="true"></i><span><%= c.label %></span>
+      </a>
+      <% }) %>
+    </div>
+    <button type="button" class="icon-btn chip-scroll" data-scroll-chips="1" aria-label="Scroll categories right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+  </div>
+</nav>
+
+<section class="container">
+  <div class="toolbar">
+    <p class="result-count" role="status"><%= total %> <%= total === 1 ? "stay" : "stays" %><%= hasFilters ? " found" : "" %></p>
+
+    <%# Price range + sort — form GET hai, isliye URL share/bookmark kar sakte ho %>
+    <form class="filter-form" action="/listings" method="get" data-autosubmit>
+      <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>" /><% } %>
+      <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>" /><% } %>
+      <div class="price-range">
+        <span>&#8377;</span>
+        <label class="sr-only" for="minPrice">Minimum price</label>
+        <input id="minPrice" type="number" name="minPrice" min="0" step="100" placeholder="Min" value="<%= filters.minPrice !== undefined ? filters.minPrice : '' %>" inputmode="numeric" />
+        <span>–</span>
+        <label class="sr-only" for="maxPrice">Maximum price</label>
+        <input id="maxPrice" type="number" name="maxPrice" min="0" step="100" placeholder="Max" value="<%= filters.maxPrice !== undefined ? filters.maxPrice : '' %>" inputmode="numeric" />
+        <button type="submit" class="icon-btn" style="width: 34px; height: 34px; border: 0" aria-label="Apply price filter"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <label class="sr-only" for="sort">Sort by</label>
+      <select class="select" id="sort" name="sort" data-submit-on-change>
+        <% [["recommended","Recommended"],["rating","Top rated"],["price-asc","Price: low to high"],["price-desc","Price: high to low"],["newest","Newest"]].forEach(function (o) { %>
+        <option value="<%= o[0] %>" <%= filters.sort === o[0] ? "selected" : "" %>><%= o[1] %></option>
+        <% }) %>
+      </select>
+    </form>
+
+    <label class="switch">
+      <input type="checkbox" data-tax-toggle />
+      Show total after taxes
+    </label>
+  </div>
+
+  <% if (hasFilters) { %>
+  <div class="active-filters" aria-label="Active filters">
+    <% if (filters.q) { %><span class="pill">“<%= filters.q %>” <a href="<%= urlWith({ q: '' }) %>" aria-label="Remove search filter"><i class="fa-solid fa-xmark"></i></a></span><% } %>
+    <% if (filters.category) { %><span class="pill"><%= categoryLabel(filters.category) %> <a href="<%= urlWith({ category: '' }) %>" aria-label="Remove category filter"><i class="fa-solid fa-xmark"></i></a></span><% } %>
+    <% if (filters.minPrice !== undefined || filters.maxPrice !== undefined) { %>
+    <span class="pill">&#8377;<%= filters.minPrice !== undefined ? h.formatPrice(filters.minPrice) : "0" %> – <%= filters.maxPrice !== undefined ? "₹" + h.formatPrice(filters.maxPrice) : "any" %>
+      <a href="<%= urlWith({ minPrice: '', maxPrice: '' }) %>" aria-label="Remove price filter"><i class="fa-solid fa-xmark"></i></a></span>
+    <% } %>
+    <a class="pill link" href="/listings">Clear all</a>
+  </div>
+  <% } %>
+
+  <% if (allListings.length) { %>
+  <div class="grid">
+    <% allListings.forEach(function (listing) { %>
+      <%- include('../include/card.ejs', { listing: listing, saved: wishlistIds.includes(String(listing._id)) }) %>
+    <% }) %>
+  </div>
+
+  <% if (totalPages > 1) { %>
+  <nav class="pagination" aria-label="Pagination">
+    <% if (filters.page > 1) { %>
+    <a href="<%= urlWith({ page: filters.page - 1 }) %>" aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></a>
+    <% } else { %><span class="disabled" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></span><% } %>
+    <% for (let p = 1; p <= totalPages; p++) { %>
+      <% if (p === 1 || p === totalPages || Math.abs(p - filters.page) <= 1) { %>
+        <% if (p === filters.page) { %><span class="current" aria-current="page"><%= p %></span>
+        <% } else { %><a href="<%= urlWith({ page: p }) %>"><%= p %></a><% } %>
+      <% } else if (Math.abs(p - filters.page) === 2) { %><span class="disabled" aria-hidden="true">…</span><% } %>
+    <% } %>
+    <% if (filters.page < totalPages) { %>
+    <a href="<%= urlWith({ page: filters.page + 1 }) %>" aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></a>
+    <% } else { %><span class="disabled" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span><% } %>
+  </nav>
+  <% } %>
+  <% } else { %>
+  <%# Empty state — pehle yahan redirect + error flash hota tha %>
+  <div class="empty">
+    <span class="empty-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
+    <h2>No stays match your search</h2>
+    <p>Try a different destination, widen your price range or explore another category.</p>
+    <a class="btn btn-dark" href="/listings">Show all stays</a>
+  </div>
+  <% } %>
+</section>

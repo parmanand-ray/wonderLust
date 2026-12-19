@@ -1,28 +1,18 @@
 const express = require("express");
+// mergeParams: parent route ka :id (listing id) yahan bhi milega
 const router = express.Router({ mergeParams: true });
 const wrapAsync = require("../utils/wrapAsync.js");
-const Listing = require("../models/listing.js");
-const Review = require("../models/review.js");
-const {
-  validateReview,
-  isLoggedIn,
-  isReviewAuthor,
-} = require("../middleware.js");
-const reviewContoller = require("../controllers/reviews.js");
+const { validateReview, isLoggedIn, isReviewAuthor, validateId } = require("../middleware.js");
+const reviewController = require("../controllers/reviews.js");
 
-//review post route
-router.post(
-  "/",
-  isLoggedIn,
-  validateReview,
-  wrapAsync(reviewContoller.createReview)
-);
-//review delete route
+router.post("/", validateId("id"), isLoggedIn, validateReview, wrapAsync(reviewController.createReview));
+
 router.delete(
   "/:reviewId",
+  validateId("id", "reviewId"),
   isLoggedIn,
-  isReviewAuthor,
-  wrapAsync(reviewContoller.destroyReview)
+  wrapAsync(isReviewAuthor),
+  wrapAsync(reviewController.destroyReview)
 );
 
 module.exports = router;

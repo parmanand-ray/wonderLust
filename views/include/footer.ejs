@@ -1,14 +1,38 @@
-<footer>
-  <div class="f-info sticky-top">
-    <div class="socials">
-      <i class="fa-brands fa-square-facebook"></i>
-      <i class="fa-brands fa-square-instagram"></i>
-      <i class="fa-brands fa-linkedin"></i>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/listings">
+          <span class="brand-mark"><i class="fa-solid fa-compass" aria-hidden="true"></i></span> WanderLust
+        </a>
+        <p style="margin-top: 0.75rem">Cosy cabins, beach cottages and treehouses — find a stay you'll remember, or share your own space with travellers.</p>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/listings">All stays</a></li>
+          <li><a href="/listings?category=beachfront">Beachfront</a></li>
+          <li><a href="/listings?category=cabins">Cabins</a></li>
+          <li><a href="/listings?sort=rating">Top rated</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hosting</h3>
+        <ul>
+          <li><a href="/listings/new">List your space</a></li>
+          <li><a href="/my-listings">My listings</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="company-name">&copy; WonderLust Pvt. Ltd</div>
-    <div class="links">
-      <a href="/privacy">privecy</a>
-      <a href="/term">Term</a>
+    <div class="footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> WanderLust · A personal project by Parmanand Ray</span>
+      <div class="socials">
+        <a href="https://github.com/parmanand-ray" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      </div>
     </div>
   </div>
 </footer>

@@ -1,29 +1,38 @@
-<%- layout('layouts/boilerplate') %>
-    <div class="row">
-        <div class="col-md-6 offset-md-3 mt-3">
-            <h2>SignUp on WonderLust</h2>
-            <form action="/signup" method="post" novalidate class="needs-validation">
-        
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input id="username" name="username" class="form-control" rows="4" required>
-                    <div class="invalid-feedback">Plese enter short username</div>
-                </div>
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="text" id="email" name="email" class="form-control" placeholder="Enter Email" required>
-                    <div class="invalid-feedback">Email should be valid</div>
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter strong password" required>
-                    <div class="invalid-feedback">Password should be valid</div>
-                </div>
-                <div class="text-center">
-                    <button type="submit" class="btn btn-success mb-3">SignUp</button>
-                </div>
-            </form>
-
-
-        </div>
+<% layout('layouts/boilerplate') -%>
+<% const v = typeof values !== "undefined" && values ? values : {}; %>
+<div class="container">
+  <div class="auth">
+    <div class="auth-art" style="background-image: url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=60')">
+      <blockquote>Find a stay you'll remember — or share your own space with travellers.<small>Join thousands of WanderLusters</small></blockquote>
     </div>
+    <div class="auth-form">
+      <h1>Create your account</h1>
+      <p>It only takes a minute.</p>
+      <% if (typeof formError !== "undefined" && formError) { %>
+      <div class="form-alert" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><%= formError %></p></div>
+      <% } %>
+      <form action="/signup" method="post">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" value="<%= v.username || '' %>" autocomplete="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" required />
+          <span class="field-error">3–30 characters: letters, numbers, dot, dash or underscore.</span>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" type="email" id="email" name="email" value="<%= v.email || '' %>" autocomplete="email" maxlength="120" required />
+          <span class="field-error">Please enter a valid email.</span>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input class="input" type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+            <button type="button" data-toggle-password aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+          </div>
+          <span class="hint">At least 8 characters.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<%#
+  New aur Edit dono forms ka common partial.
+  Params: action, values (purani/bhari hui values), images (edit me existing photos), submitLabel
+  Browser validation (required/minlength) + server pe Joi validation — dono.
+%>
+<% const v = values || {}; %>
+<% if (typeof formError !== "undefined" && formError) { %>
+<div class="form-alert" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><%= formError %></p></div>
+<% } %>
+<form action="<%= action %>" method="post" enctype="multipart/form-data" data-listing-form>
+  <section class="panel">
+    <h2><span class="step">1</span> The basics</h2>
+    <div class="field">
+      <label for="title">Title</label>
+      <input class="input" type="text" id="title" name="listing[title]" value="<%= v.title || '' %>" minlength="3" maxlength="100" required placeholder="e.g. Cosy cabin with lake views" />
+      <span class="field-error">Title should be 3–100 characters.</span>
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea class="textarea" id="description" name="listing[description]" rows="5" minlength="10" maxlength="2000" required placeholder="What makes your place special? Mention rooms, views, amenities…"><%= v.description || '' %></textarea>
+      <span class="field-error">Please write at least 10 characters.</span>
+    </div>
+    <div class="field">
+      <label for="price">Price per night</label>
+      <div class="input-prefix" style="max-width: 260px">
+        <span>&#8377;</span>
+        <input class="input" type="number" id="price" name="listing[price]" value="<%= v.price !== undefined && v.price !== null ? v.price : '' %>" min="0" max="10000000" step="1" required placeholder="2500" inputmode="numeric" />
+      </div>
+      <span class="hint">Guests see 18% GST added on top when they toggle "total after taxes".</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">2</span> Category</h2>
+    <fieldset class="cat-picker">
+      <legend class="sr-only">Choose a category</legend>
+      <% categories.forEach(function (c, i) { %>
+      <label>
+        <input type="radio" name="listing[category]" value="<%= c.value %>" <%= v.category === c.value ? "checked" : "" %> <%= i === 0 ? "required" : "" %> />
+        <i class="fa-solid <%= c.icon %>" aria-hidden="true"></i> <%= c.label %>
+      </label>
+      <% }) %>
+    </fieldset>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">3</span> Location</h2>
+    <div class="field">
+      <label for="location">Area / neighbourhood</label>
+      <input class="input" type="text" id="location" name="listing[location]" value="<%= v.location || '' %>" maxlength="120" required placeholder="e.g. Baga Beach" />
+      <span class="field-error">Please add the area.</span>
+    </div>
+    <div class="row-3">
+      <div class="field">
+        <label for="city">City</label>
+        <input class="input" type="text" id="city" name="listing[city]" value="<%= v.city || '' %>" maxlength="80" placeholder="Goa" />
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <input class="input" type="text" id="state" name="listing[state]" value="<%= v.state || '' %>" maxlength="80" placeholder="Goa" />
+      </div>
+      <div class="field">
+        <label for="country">Country</label>
+        <input class="input" type="text" id="country" name="listing[country]" value="<%= v.country || '' %>" maxlength="80" required placeholder="India" />
+        <span class="field-error">Country is required.</span>
+      </div>
+    </div>
+    <span class="hint muted" style="font-size: 0.82rem">We use this to pin your place on the map (approximate location only).</span>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">4</span> Photos</h2>
+    <% if (images && images.length) { %>
+    <p class="field-label" style="margin-bottom: 0">Current photos <span class="muted" style="font-weight: 400">— tick to remove. The first photo is the cover.</span></p>
+    <div class="thumbs">
+      <% images.forEach(function (img, i) { %>
+      <div class="thumb">
+        <img src="<%= img.url %>" alt="Photo <%= i + 1 %>" loading="lazy" />
+        <% if (i === 0) { %><span class="cover-tag">Cover</span><% } %>
+        <label class="remove"><input type="checkbox" name="deleteImages[]" value="<%= img.url %>" /> Remove</label>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <% if (cloudinaryEnabled) { %>
+    <label class="dropzone" for="images">
+      <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+      <strong>Upload photos</strong>
+      <span class="muted" style="font-size: 0.85rem">JPG, PNG or WEBP · up to <%= maxFiles %> photos · 5 MB each</span>
+      <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple data-file-preview />
+    </label>
+    <div class="thumbs" data-preview></div>
+    <% } else { %>
+    <div class="info-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Photo uploads are turned off on this server. Paste image links below instead — if you skip this, a placeholder photo is used.</span></div>
+    <% } %>
+
+    <div class="field">
+      <label for="imageUrls"><%= cloudinaryEnabled ? "Or paste image links" : "Image links" %></label>
+      <textarea class="textarea" id="imageUrls" name="listing[imageUrls]" rows="2" maxlength="3000" style="min-height: 70px" placeholder="https://images.unsplash.com/photo-…  (one link per line)"><%= v.imageUrls || '' %></textarea>
+      <span class="hint">One https link per line. Max <%= maxFiles %> photos in total.</span>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="<%= cancelUrl %>">Cancel</a>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> <%= submitLabel %></button>
+  </div>
+</form>
