@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
-const passportLocalMongoose = require("passport-local-mongoose");
+// passport-local-mongoose v9 plugin ko `default` me export karta hai (v8 me seedha function tha)
+const passportLocalMongoose = require("passport-local-mongoose").default;
 
 const userSchema = new Schema(
   {

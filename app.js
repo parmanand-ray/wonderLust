@@ -10,7 +10,8 @@ const mongoose = require("mongoose");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+// connect-mongo v6 named export deta hai (v5 me default tha)
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 const helmet = require("helmet");
 const passport = require("passport");
