@@ -84,8 +84,53 @@ app.use(methodOverride("_method"));
 app.use(sanitize);
 
 // ---------- Database + Sessions ----------
-// Pehle mongoose.connect() ka promise await nahi hota tha aur errors chupchaap log hote the
-const dbReady = mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 10000 });
+// Server pehle port kholta hai, DB peeche se connect hota hai (fail ho to retry karta rehta hai).
+// Pehle DB fail hote hi process.exit(1) hota tha → Render pe crash-loop aur site bilkul latki rehti thi.
+const isDbUp = () => mongoose.connection.readyState === 1;
+
+// Pehli baar connect hote hi ye promise resolve hota hai (session store isi ka intezaar karta hai)
+let markDbReady;
+const dbReady = new Promise((resolve) => (markDbReady = resolve));
+
+async function connectWithRetry(attempt = 1) {
+  try {
+    await mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 10000 });
+    console.log("Connected to MongoDB");
+    markDbReady(mongoose);
+  } catch (err) {
+    // Har baar thoda zyada ruko: 5s, 10s, 20s ... max 60s
+    const wait = Math.min(5000 * 2 ** (attempt - 1), 60000);
+    console.error(`MongoDB connection failed (try ${attempt}): ${err.message}`);
+    console.error("Check MONGODB_URI and (for Atlas) Network Access → allow 0.0.0.0/0, and that the cluster isn't paused.");
+    setTimeout(() => connectWithRetry(attempt + 1), wait);
+  }
+}
+
+// Koi aur (jaise test script) mongoose.connect() kare tab bhi session store ko ready bata do
+mongoose.connection.once("open", () => markDbReady(mongoose));
+
+// Ek baar connect hone ke baad mongoose khud reconnect karta hai — bas log kar do
+mongoose.connection.on("disconnected", () => console.warn("[db] MongoDB disconnected — reconnecting…"));
+mongoose.connection.on("reconnected", () => console.log("[db] MongoDB reconnected"));
+
+// DB down hai to session/passport tak pahunchne se PEHLE hi saaf 503 page dikha do
+// (warna session store DB ka intezaar karta aur request latki rehti)
+app.use((req, res, next) => {
+  if (isDbUp() || req.path === "/healthz") return next();
+  res.locals.success = [];
+  res.locals.error = [];
+  res.locals.currUser = null;
+  res.locals.currentPath = req.path;
+  res.locals.h = helpers;
+  res.locals.CATEGORIES = CATEGORIES;
+  res.locals.categoryLabel = categoryLabel;
+  res.set("Retry-After", "30");
+  res.status(503).render("listings/error.ejs", {
+    pageTitle: "Temporarily unavailable",
+    status: 503,
+    message: "WanderLust is temporarily unavailable while we reconnect to our database. Please try again in a minute.",
+  });
+});
 
 const store = MongoStore.create({
   clientPromise: dbReady.then((m) => m.connection.getClient()),
@@ -178,18 +223,11 @@ app.use((err, req, res, next) => {
 });
 
 // ---------- Start ----------
-// DB connect hone ke baad hi server start — connect fail ho to clear message ke saath exit (Render restart karega)
+// Port turant kholo (Render ko "service up" dikhe), DB peeche se retry ke saath connect hota rahega
+// (DB connect file load hote hi shuru — pehle jaisa, taaki tests/scripts jo app.js require karte hain wo bhi chalein)
+connectWithRetry();
 if (require.main === module) {
-  dbReady
-    .then(() => {
-      console.log("Connected to MongoDB");
-      app.listen(PORT, () => console.log(`WanderLust running on http://localhost:${PORT}`));
-    })
-    .catch((err) => {
-      console.error("MongoDB connection failed:", err.message);
-      console.error("Check MONGODB_URI and (for Atlas) Network Access → allow 0.0.0.0/0 for Render.");
-      process.exit(1);
-    });
+  app.listen(PORT, () => console.log(`WanderLust running on http://localhost:${PORT}`));
 }
 
 module.exports = app;

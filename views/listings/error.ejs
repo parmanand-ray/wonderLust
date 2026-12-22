@@ -2,7 +2,8 @@
 <%# Central error page — 404 aur baaki sab errors yahin dikhte hain %>
 <div class="container error-page">
   <div class="error-code"><%= typeof status !== "undefined" ? status : 500 %></div>
-  <h1><%= typeof status !== "undefined" && status === 404 ? "Lost your way?" : "Something went wrong" %></h1>
+  <%# 503 = DB se reconnect ho raha hai — "kuch toot gaya" ki jagah "thodi der me wapas" dikhao %>
+  <h1><%= typeof status !== "undefined" && status === 404 ? "Lost your way?" : typeof status !== "undefined" && status === 503 ? "We'll be right back" : "Something went wrong" %></h1>
   <p><%= message || "An unexpected error occurred." %></p>
   <a href="/listings" class="btn btn-primary"><i class="fa-solid fa-house" aria-hidden="true"></i> Back to stays</a>
   <a href="/listings" class="btn btn-ghost" data-back>Go back</a>
