@@ -20,6 +20,19 @@ const authLimiter = rateLimit({
   },
 });
 
+// Demo account banana: ek IP se 15 minute me max 10
+const demoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Number(process.env.DEMO_RATE_LIMIT) || 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) => {
+    req.flash("error", "Too many demo sessions. Please wait a few minutes and try again.");
+    res.status(429).redirect("/login");
+  },
+});
+router.post("/demo", demoLimiter, redirectUrl, wrapAsync(userController.demoLogin));
+
 router
   .route("/signup")
   .get(userController.renderSignupForm)

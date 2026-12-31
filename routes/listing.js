@@ -1,4 +1,5 @@
 const express = require("express");
+const multer = require("multer");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
 const { isLoggedIn, isOwner, validateListing, validateId } = require("../middleware.js");
@@ -6,7 +7,10 @@ const listingController = require("../controllers/listings.js");
 const { upload, MAX_FILES } = require("../cloudConfig.js");
 
 // Multiple photos ek saath (max 5) — field name form me "images" hai
-const uploadImages = upload.array("images", MAX_FILES);
+const uploadToCloud = upload.array("images", MAX_FILES);
+// Demo user ki files Cloudinary pe nahi jaati — sirf form ke text fields padho, files phenk do
+const discardFiles = multer({ limits: { fields: 40 }, fileFilter: (req, file, cb) => cb(null, false) }).any();
+const uploadImages = (req, res, next) => (req.user.isDemo ? discardFiles : uploadToCloud)(req, res, next);
 
 router
   .route("/")

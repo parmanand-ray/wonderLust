@@ -11,9 +11,15 @@ const userSchema = new Schema(
     // Forgot password: DB me sirf token ka sha256 hash rakhte hain (asli token sirf email me jaata hai)
     resetPasswordTokenHash: { type: String, index: true },
     resetPasswordExpires: Date,
+    // Demo mode: sirf "Try demo" wale data me set hota hai — TTL index 24 ghante baad khud delete karta hai.
+    // Default mat lagana, warna asli data bhi delete hone lagega.
+    isDemo: Boolean,
+    demoExpiresAt: Date,
   },
   { timestamps: true }
 );
+
+userSchema.index({ demoExpiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // username + hash/salt fields passport-local-mongoose khud add karta hai
 userSchema.plugin(passportLocalMongoose);

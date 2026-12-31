@@ -8,6 +8,9 @@ const reviewSchema = new Schema({
   // Ab function pass kiya hai, to har review ki apni date banegi.
   date: { type: Date, default: Date.now },
   author: { type: Schema.Types.ObjectId, ref: "User" },
+  // Sirf demo reviews me set hota hai — TTL index khud delete karta hai
+  demoExpiresAt: Date,
 });
+reviewSchema.index({ demoExpiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model("Review", reviewSchema);

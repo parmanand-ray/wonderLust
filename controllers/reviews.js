@@ -1,9 +1,10 @@
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
+const { demoFields, visibleTo } = require("../utils/demo.js");
 
 // POST /listings/:id/reviews
 module.exports.createReview = async (req, res) => {
-  const listing = await Listing.findById(req.params.id).populate("reviews", "author");
+  const listing = await Listing.findOne({ _id: req.params.id, ...visibleTo(req.user, "owner") }).populate("reviews", "author");
   if (!listing) {
     req.flash("error", "That listing doesn't exist anymore");
     return res.redirect("/listings");
@@ -18,7 +19,7 @@ module.exports.createReview = async (req, res) => {
     req.flash("error", "You have already reviewed this stay. Delete your old review to write a new one.");
     return res.redirect(`/listings/${listing._id}#reviews`);
   }
-  const review = new Review(req.body.review);
+  const review = new Review({ ...req.body.review, ...demoFields(req.user) });
   review.author = req.user._id;
   await review.save();
   // $push atomic hai — listing.save() ki jagah taaki doosre fields touch na hon

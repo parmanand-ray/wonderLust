@@ -7,6 +7,8 @@ const { escapeRegex, listingImages, ratingSummary } = require("../utils/helpers.
 const { cloudinaryEnabled, deleteFromCloud, MAX_FILES } = require("../cloudConfig.js");
 const { refreshListingGeometry } = require("../utils/geocode.js");
 
+const { demoFields, visibleTo } = require("../utils/demo.js");
+
 const PAGE_SIZE = 12; // ek page pe kitni listings
 
 // ---------- Helpers ----------
@@ -29,7 +31,8 @@ function parseImageUrls(text) {
 
 // Upload hui files ko image objects me badlo. Cloudinary off hai to files ignore (memory me thi).
 function uploadedImages(req) {
-  if (!cloudinaryEnabled || !Array.isArray(req.files)) return [];
+  // Demo me files Cloudinary pe jaati hi nahi (routes/listing.js), isliye unhe ignore karo
+  if (!cloudinaryEnabled || req.user.isDemo || !Array.isArray(req.files)) return [];
   return req.files.map((f) => ({ url: f.path, filename: f.filename }));
 }
 
@@ -106,14 +109,14 @@ module.exports.index = async (req, res) => {
   }
 
   const [result] = await Listing.aggregate([
-    { $match: buildMatch(filters) },
+    { $match: { $and: [buildMatch(filters), visibleTo(req.user, "owner")] } },
     // Har listing ki average rating aur review count reviews collection se nikaalo
     {
       $lookup: {
         from: "reviews",
         localField: "reviews",
         foreignField: "_id",
-        pipeline: [{ $project: { rating: 1 } }],
+        pipeline: [{ $match: visibleTo(req.user, "author") }, { $project: { rating: 1 } }],
         as: "reviewDocs",
       },
     },
@@ -164,7 +167,7 @@ module.exports.renderNewForm = (req, res) => {
     pageTitle: "List your space",
     values: {},
     categories: CATEGORIES,
-    cloudinaryEnabled,
+    cloudinaryEnabled: cloudinaryEnabled && !req.user.isDemo,
     maxFiles: MAX_FILES,
   });
 };
@@ -172,8 +175,9 @@ module.exports.renderNewForm = (req, res) => {
 // GET /listings/:id — details, gallery, reviews summary, map
 module.exports.showListing = async (req, res) => {
   const { id } = req.params;
-  const listing = await Listing.findById(id)
-    .populate({ path: "reviews", populate: { path: "author", select: "username" } })
+  // Doosre visitor ki demo listing/review yahan nahi dikhni chahiye
+  const listing = await Listing.findOne({ _id: id, ...visibleTo(req.user, "owner") })
+    .populate({ path: "reviews", match: visibleTo(req.user, "author"), populate: { path: "author", select: "username" } })
     .populate("owner", "username createdAt");
   if (!listing) {
     // Pehle yahan `return` missing tha — redirect ke baad bhi render chalta aur app crash hoti thi
@@ -200,7 +204,7 @@ module.exports.showListing = async (req, res) => {
   const inWishlist = Boolean(req.user && (req.user.wishlist || []).some((w) => w.equals(listing._id)));
 
   // "More stays like this" — same category ki 3 aur listings
-  const similar = await Listing.find({ category: listing.category, _id: { $ne: listing._id } })
+  const similar = await Listing.find({ category: listing.category, _id: { $ne: listing._id }, demoExpiresAt: null })
     .select("title image images price city country location")
     .limit(3)
     .lean();
@@ -228,14 +232,14 @@ module.exports.createListing = async (req, res) => {
       values: res.locals.formValues,
       formError: res.locals.validationError,
       categories: CATEGORIES,
-      cloudinaryEnabled,
+      cloudinaryEnabled: cloudinaryEnabled && !req.user.isDemo,
       maxFiles: MAX_FILES,
     });
   }
   warnIfUploadsIgnored(req);
 
   const { imageUrls, ...data } = req.body.listing;
-  const listing = new Listing(data);
+  const listing = new Listing({ ...data, ...demoFields(req.user) });
   // Pehle `req.file.path` seedha use hota tha — file na ho to crash. Ab uploads + URLs dono, warna placeholder.
   const imgs = [...uploadedImages(req), ...parseImageUrls(imageUrls)].slice(0, MAX_FILES);
   if (imgs.length) {
@@ -246,7 +250,7 @@ module.exports.createListing = async (req, res) => {
   await listing.save();
   refreshListingGeometry(listing); // map coordinates background me
 
-  req.flash("success", "Your listing is live! 🎉");
+  req.flash("success", req.user.isDemo ? "Listing created! Only you can see it in the demo." : "Your listing is live! 🎉");
   res.redirect(`/listings/${listing._id}`);
 };
 
@@ -259,7 +263,7 @@ module.exports.renderEditForm = async (req, res) => {
     values: listing,
     images: listing.image || (listing.images && listing.images.length) ? listingImages(listing) : [],
     categories: CATEGORIES,
-    cloudinaryEnabled,
+    cloudinaryEnabled: cloudinaryEnabled && !req.user.isDemo,
     maxFiles: MAX_FILES,
   });
 };
@@ -278,7 +282,7 @@ module.exports.updateListing = async (req, res) => {
       images: hasRealImages ? listingImages(listing) : [],
       formError: res.locals.validationError,
       categories: CATEGORIES,
-      cloudinaryEnabled,
+      cloudinaryEnabled: cloudinaryEnabled && !req.user.isDemo,
       maxFiles: MAX_FILES,
     });
   }
@@ -333,7 +337,7 @@ module.exports.myListings = async (req, res) => {
         from: "reviews",
         localField: "reviews",
         foreignField: "_id",
-        pipeline: [{ $project: { rating: 1 } }],
+        pipeline: [{ $match: visibleTo(req.user, "author") }, { $project: { rating: 1 } }],
         as: "reviewDocs",
       },
     },

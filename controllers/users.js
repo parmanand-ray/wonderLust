@@ -1,6 +1,7 @@
 const User = require("../models/user.js");
 const Listing = require("../models/listing.js");
 const { safeBackUrl } = require("../utils/helpers.js");
+const { createDemoUser } = require("../utils/demo.js");
 
 module.exports.renderSignupForm = (req, res) => {
   if (req.user) return res.redirect("/listings");
@@ -42,6 +43,17 @@ module.exports.renderLoginForm = (req, res) => {
 module.exports.login = (req, res) => {
   req.flash("success", `Welcome back, ${req.user.username}!`);
   res.redirect(res.locals.redirectUrl || "/listings");
+};
+
+// POST /demo — bina signup ke temporary account banao aur login kar do
+module.exports.demoLogin = async (req, res, next) => {
+  if (req.user) return res.redirect("/listings");
+  const user = await createDemoUser();
+  req.login(user, (err) => {
+    if (err) return next(err);
+    req.flash("success", "Welcome to the demo! Save stays, write reviews or list a space.");
+    res.redirect(res.locals.redirectUrl || "/listings");
+  });
 };
 
 // POST /logout (GET se logout hata diya — koi bhi site <img src="/logout"> se user ko logout kar sakti thi)

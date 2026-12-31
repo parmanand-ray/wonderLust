@@ -39,6 +39,9 @@ const listingSchema = new Schema(
       enum: CATEGORY_VALUES,
       required: true,
     },
+    // Demo mode: sirf "Try demo" wale data me set hota hai — TTL index 24 ghante baad khud delete karta hai.
+    // Default mat lagana, warna asli data bhi delete hone lagega.
+    demoExpiresAt: Date,
   },
   { timestamps: true }
 );
@@ -47,6 +50,7 @@ const listingSchema = new Schema(
 listingSchema.index({ category: 1 });
 listingSchema.index({ price: 1 });
 listingSchema.index({ owner: 1 });
+listingSchema.index({ demoExpiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // Listing delete hote hi uske saare reviews bhi delete ho jaayein
 listingSchema.post("findOneAndDelete", async (listing) => {
